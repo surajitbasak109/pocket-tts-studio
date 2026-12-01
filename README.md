@@ -22,7 +22,7 @@ Pocket TTS may need internet access to download model files on first use.
 
 This reads the tutorial text embedded in `test.py` with the built-in Alba voice and writes `output/test.wav`.
 
-## Generate a voice-over with a reference recording
+## Create a voice profile
 
 1. Save a WAV recording of your own voice, or a voice you have permission to use, as `recordings/my_voice.wav`. Create the `recordings` folder if needed.
 2. If Pocket TTS asks for access to the voice-cloning model, accept the terms on the [Pocket TTS model page](https://huggingface.co/kyutai/pocket-tts), then run `.\.venv\Scripts\hf.exe auth login`.
@@ -34,12 +34,66 @@ This reads the tutorial text embedded in `test.py` with the built-in Alba voice 
 
    This writes `voices/my_voice.safetensors`.
 
-4. Start the interactive generator.
+## Usage
 
-   ```powershell
-   .\.venv\Scripts\python.exe generate.py
-   ```
+Run these commands from the project root after creating `voices/my_voice.safetensors`.
 
-   Enter one line of text at a time and choose a filename. Files are saved to `output/` with a `.wav` extension. Press Enter at the filename prompt to use `voice-over.wav`. Reusing a filename overwrites the previous file. Enter `exit` at the text prompt to quit.
+### Generate from a text file
 
-`script1.txt` contains sample narration you can paste into the generator. The `recordings/`, `voices/`, and `output/` folders are ignored by Git.
+Pass a UTF-8 text file as the argument to generate a WAV without interactive prompts.
+
+```powershell
+.\.venv\Scripts\python.exe generate.py script1.txt
+```
+
+This reads the whole file and saves it as `output/script1.wav`. The WAV takes its name from the input file, so a file named `lesson 01.txt` produces `output/lesson 01.wav`. Put quotes around paths that contain spaces.
+
+```powershell
+.\.venv\Scripts\python.exe generate.py "C:\Scripts\lesson 01.txt"
+```
+
+### Process a directory
+
+On Windows 11, open PowerShell in the project root and run:
+
+```powershell
+.\generate-batch.ps1 .\scripts
+```
+
+If PowerShell's execution policy blocks the script, run it in a separate process with a policy override for that process:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\generate-batch.ps1 .\scripts
+```
+
+From Git Bash on Windows or Bash on Linux, run:
+
+```bash
+bash generate-batch.sh scripts
+```
+
+Both runners process regular `.txt` files directly inside the directory, including uppercase extensions. Quote a directory path if it contains spaces. After each file, the runner reports its result and elapsed time in seconds before starting the next file. It continues after individual failures and exits with a nonzero status if any file failed.
+
+### Insert timed pauses
+
+Put a marker like `[pause=5s]` on its own line in a text file. Use a whole number of seconds.
+
+```text
+Take a moment to answer the question.
+[pause=5s]
+Now let's look at the answer.
+```
+
+The generator inserts five seconds of silence between the spoken sections in the same WAV file.
+
+### Enter text interactively
+
+```powershell
+.\.venv\Scripts\python.exe generate.py
+```
+
+Enter one line of text at a time and choose a filename. Press Enter at the filename prompt to use `voice-over.wav`. Enter `exit` at the text prompt to quit.
+
+Both modes save WAV files in `output/`. Reusing an output filename overwrites the previous file.
+
+The `recordings/`, `voices/`, and `output/` folders are ignored by Git.

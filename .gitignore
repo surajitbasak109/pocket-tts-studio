@@ -4,3 +4,5 @@ __pycache__/
 recordings/
 voices/
 output/
+scripts/*
+!scripts/test-script.txt
