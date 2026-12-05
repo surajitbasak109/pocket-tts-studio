@@ -76,15 +76,15 @@ Both runners process regular `.txt` files directly inside the directory, includi
 
 ### Insert timed pauses
 
-Put a marker like `[pause=5s]` on its own line in a text file. Use a whole number of seconds.
+Put a pause marker on its own line in a text file. Use whole or fractional seconds, such as `[pause=5s]`, `[pause=0.5s]`, or `[pause=0.1s]`.
 
 ```text
 Take a moment to answer the question.
-[pause=5s]
+[pause=0.5s]
 Now let's look at the answer.
 ```
 
-The generator inserts five seconds of silence between the spoken sections in the same WAV file.
+The generator inserts half a second of silence between the spoken sections in the same WAV file.
 
 ### Enter text interactively
 

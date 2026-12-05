@@ -14,11 +14,11 @@ Build a lightweight, local-first narration workstation for educational videos. P
 - Loopback-only binding, no authentication initially; no public deployment.
 
 ## Phase 0 — Discovery and baseline
-- [ ] Inspect repository, Git status, existing scripts, Python environment, dependency versions and configuration. Do not overwrite working files.
+- [x] Inspect repository, Git status, existing scripts, Python environment, dependency versions and configuration. Do not overwrite working files.
 - [ ] Verify installed Pocket TTS API, model loading, supported languages, voice-state serialization and sample rate against installed package and official documentation.
 - [ ] Run existing generation smoke test with a built-in voice; record elapsed time, audio duration and memory if measurable. Never print tokens.
-- [ ] Identify existing frontend/backend files and propose minimal migration; document blockers and deviations.
-- [ ] Present findings and request approval before scaffolding.
+- [x] Identify existing frontend/backend files and propose minimal migration; document blockers and deviations.
+- [x] Present findings and request approval before scaffolding. Phase 1 approval is pending.
 
 Acceptance: reproducible baseline or explicit blocker; proposed changes approved.
 
@@ -98,3 +98,12 @@ Start with Phase 0 only. After approval, work one phase at a time, run relevant 
 
 ## Progress log
 - Initial plan created; repository not inspected, implementation not started, all decisions provisional.
+- Phase 0 discovery (2026-12-05). The checkout started clean on `master`. It contains Python CLI scripts and Bash/PowerShell batch runners. There is no frontend, web backend, or database to migrate. The existing Bash runner looks for `.venv` and then system Python, so it skips this checkout's `venv`.
+- Environment. The Linux `venv` uses Python 3.14.4 and contains only pip. The Windows baseline described in README uses Python 3.13.2. The UTF-16 requirements file pins Pocket TTS 4.0.1, PyTorch 2.15.0+cpu and SciPy 1.18.1. Node 26.13.1, pnpm 12.23.0 and FFmpeg 8.0.1 are available. Bash syntax and both CLI help checks passed.
+- Upstream API review. The [tagged Pocket TTS implementation](https://github.com/kyutai-labs/pocket-tts/blob/v4.0.1/pocket_tts/models/tts_model.py) defaults to English and documents French, German, Portuguese, Italian, Spanish and Dutch models. It exposes voice conditioning from built-in names and saved states, generation from text and a voice state, and a model sample rate. The [state serializer](https://github.com/kyutai-labs/pocket-tts/blob/v4.0.1/pocket_tts/models/model_state.py) uses safetensors. The [default English configuration](https://github.com/kyutai-labs/pocket-tts/blob/v4.0.1/pocket_tts/config/english_2026-10.yaml) specifies 24 kHz mono. Local runtime verification is pending.
+- Smoke test blocked. `HF_HUB_OFFLINE=1 venv/bin/python test.py` exited with `ModuleNotFoundError: No module named 'pocket_tts'`. No Pocket TTS model was found in the configured Hugging Face Hub cache. The timed attempt stopped at import after 0.03 s with 13,908 KiB peak RSS, so generation timing, WAV duration and inference memory are unavailable.
+- Proposed foundation. First reproduce the Alba baseline in a dedicated project Python environment with CPU dependencies and model weights. After foundation approval, add a React/Vite shell with TypeScript, Tailwind and pnpm alongside a loopback FastAPI service, then add typed configuration, health/readiness, SQLite migrations and a single inference worker. Keep the CLI scripts usable alongside the app. Phase 1 is pending approval.
+- Dependency diagnosis. On Linux x86-64 with Python 3.14.4, a PyPI-only pip dry run failed at `torch==2.15.0+cpu`. Adding `https://download.pytorch.org/whl/cpu` as an extra index resolved all 50 pinned requirements and selected the matching CPU wheel. Installation and inference are pending.
+- Phase 0 checkpoint. Rechecked the Linux `venv` with `venv/bin/python -m pip list` and confirmed it contains only pip. Bash syntax and both CLI help checks passed again. The offline Alba smoke test still exits at the Pocket TTS import. Git already tracks two recording paths despite the `recordings/` ignore rule. The working tree contains changes to those paths and `create_voice.py`, which were preserved. Next, approve the local baseline setup and any required model download, then review Phase 1 scaffolding at the approval gate.
+- Phase 0 dependency setup. Installed all 50 pinned requirements in the existing Linux `venv` using PyPI and the PyTorch CPU index. `venv/bin/python -m pip check` found no broken requirements. Pocket TTS 4.0.1, PyTorch 2.15.0+cpu and SciPy 1.18.1 imported successfully, and a CPU tensor check passed. Model download and Alba inference remain pending.
+- CLI maintenance. `generate.py` now accepts fractional and whole-second pause markers. A mocked CLI run verified silence lengths in the WAV for `0.5s`, `0.1s`, and `1s`. Updated the README example.

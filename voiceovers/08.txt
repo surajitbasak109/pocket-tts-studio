@@ -1,0 +1,5 @@
+Can one list of numbers represent an entire sentence? Yes. A word embedding might represent the word bike. A sentence embedding can represent the whole thought, my bike has a flat tire. Now try, there's no air in my bicycle tire. The wording changes, but both sentences describe a similar problem, so their sentence embeddings may end up close together. The difference is what you're comparing. With word embeddings, it's individual words. With sentence embeddings, it's entire sentences.
+
+[pause=0.5s]
+
+Subscribe for more AI ideas, made simple.

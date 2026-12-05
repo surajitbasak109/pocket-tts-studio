@@ -4,7 +4,7 @@ from pathlib import Path
 
 OUTPUT_DIR = Path("output")
 VOICE_PATH = "voices/my_voice.safetensors"
-PAUSE_MARKER = re.compile(r"^[ \t]*\[pause=([0-9]+)s\][ \t]*$", re.MULTILINE)
+PAUSE_MARKER = re.compile(r"^[ \t]*\[pause=([0-9]+(?:\.[0-9]+)?)s\][ \t]*$", re.MULTILINE)
 
 
 def render_audio(model, voice, text):
@@ -20,7 +20,8 @@ def render_audio(model, voice, text):
         paragraph = narration[index].strip()
         if paragraph:
             clips.append(model.generate_audio(voice, paragraph).numpy())
-        clips.append(np.zeros(int(seconds) * model.sample_rate, dtype=np.float32))
+        pause_samples = round(float(seconds) * model.sample_rate)
+        clips.append(np.zeros(pause_samples, dtype=np.float32))
 
     paragraph = narration[-1].strip()
     if paragraph:
